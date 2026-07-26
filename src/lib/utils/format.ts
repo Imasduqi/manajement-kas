@@ -1,8 +1,14 @@
 /**
  * Mengambil tanggal hari Senin dari minggu acuan dalam format YYYY-MM-DD
  */
-export function getMonday(date: Date = new Date()): string {
-  const d = new Date(date);
+export function getMonday(date: Date | string = new Date()): string {
+  let d: Date;
+  if (typeof date === "string") {
+    const [year, month, day] = date.split("-").map(Number);
+    d = new Date(year, month - 1, day);
+  } else {
+    d = new Date(date);
+  }
   const day = d.getDay();
   // Di JavaScript: Minggu = 0, Senin = 1, ..., Sabtu = 6.
   // Selisih ke Senin: Jika Minggu (0) maka -6, jika bukan maka (1 - day)
@@ -13,6 +19,20 @@ export function getMonday(date: Date = new Date()): string {
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const dayOfMonth = String(d.getDate()).padStart(2, "0");
   return `${year}-${month}-${dayOfMonth}`;
+}
+
+/**
+ * Menambah atau mengurangi hari dari tanggal YYYY-MM-DD
+ */
+export function addDays(dateStr: string, days: number): string {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const d = new Date(year, month - 1, day);
+  d.setDate(d.getDate() + days);
+
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dm = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dm}`;
 }
 
 /**
@@ -38,8 +58,11 @@ export function formatDateIndonesian(
   includeDay: boolean = false
 ): string {
   if (!dateStr) return "-";
-  const [year, month, day] = dateStr.split("-").map(Number);
+  const dateOnly = dateStr.includes("T") ? dateStr.split("T")[0] : dateStr;
+  const [year, month, day] = dateOnly.split("-").map(Number);
   const date = new Date(year, month - 1, day);
+
+  if (isNaN(date.getTime())) return dateStr;
 
   const options: Intl.DateTimeFormatOptions = {
     day: "numeric",

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   getMonday,
   addWeeks,
+  addDays,
   formatDateIndonesian,
   formatRupiah,
 } from "@/lib/utils/format";
@@ -254,7 +255,9 @@ export default function AdminPengeluaranPage() {
       errors.kategori_id = "Kategori wajib dipilih";
     }
 
-    const nominalNum = parseFloat(expenseNominalInput);
+    const nominalNum = parseFloat(
+      String(expenseNominalInput).replace(/\./g, "").replace(",", ".")
+    );
     if (isNaN(nominalNum) || nominalNum <= 0) {
       errors.nominal = "Nominal harus lebih dari 0";
     }
@@ -283,6 +286,22 @@ export default function AdminPengeluaranPage() {
 
       if (!user) {
         throw new Error("Sesi pengguna tidak ditemukan. Silakan login kembali.");
+      }
+
+      // Ensure user exists in public.admin table
+      const { data: adminExists } = await supabase
+        .from("admin")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!adminExists) {
+        await supabase.from("admin").upsert({
+          id: user.id,
+          email: user.email || "",
+          nama_lengkap: user.user_metadata?.nama_lengkap || "Admin Kas",
+          role: "Bendahara",
+        });
       }
 
       const { error } = await supabase.from("pengeluaran").insert({
@@ -359,7 +378,7 @@ export default function AdminPengeluaranPage() {
             <span>Rekapitulasi Pengeluaran Minggu Ini</span>
             <span className="text-xs text-[#64748B] font-normal">
               ({formatDateIndonesian(currentWeekMonday)} s.d.{" "}
-              {formatDateIndonesian(addWeeks(currentWeekMonday, 1))})
+              {formatDateIndonesian(addDays(currentWeekMonday, 6))})
             </span>
           </div>
           <div className="text-sm font-bold text-[#EF4444]">
@@ -726,9 +745,8 @@ export default function AdminPengeluaranPage() {
                   </div>
                   <input
                     id="nominal"
-                    type="number"
-                    min="1"
-                    step="500"
+                    type="text"
+                    inputMode="numeric"
                     value={expenseNominalInput}
                     onChange={(e) => {
                       setExpenseNominalInput(e.target.value);

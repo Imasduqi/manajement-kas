@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { formatDateIndonesian, formatRupiah } from "@/lib/utils/format";
+import { getMonday, formatDateIndonesian, formatRupiah } from "@/lib/utils/format";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -62,7 +62,7 @@ export default function AdminLaporanPage() {
       const { data: kasData, error: kasError } = await supabase
         .from("kas")
         .select("nominal, tanggal_minggu, keterangan, anggota(nama)")
-        .gte("tanggal_minggu", periodeMulai)
+        .gte("tanggal_minggu", getMonday(new Date(periodeMulai)))
         .lte("tanggal_minggu", periodeSelesai)
         .order("tanggal_minggu", { ascending: true });
 

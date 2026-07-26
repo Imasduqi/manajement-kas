@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   getMonday,
   addWeeks,
+  addDays,
   formatDateIndonesian,
   formatRupiah,
 } from "@/lib/utils/format";
@@ -309,7 +310,8 @@ export default function PublicDashboardPage() {
                     Status Pembayaran Minggu Ini
                   </h2>
                   <span className="px-2.5 py-0.5 text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] rounded-full border border-[#DBEAFE]">
-                    {formatDateIndonesian(currentWeekMonday)}
+                    {formatDateIndonesian(currentWeekMonday)} s.d.{" "}
+                    {formatDateIndonesian(addDays(currentWeekMonday, 6))}
                   </span>
                 </div>
                 <p className="text-xs text-[#64748B] mt-0.5">

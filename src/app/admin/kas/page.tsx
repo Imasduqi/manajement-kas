@@ -134,7 +134,9 @@ export default function AdminKasPage() {
     e.preventDefault();
     if (!selectedMember) return;
 
-    const nominalNum = parseFloat(nominalInput);
+    const nominalNum = parseFloat(
+      String(nominalInput).replace(/\./g, "").replace(",", ".")
+    );
     if (isNaN(nominalNum) || nominalNum <= 0) {
       setModalError("Nominal harus lebih dari 0");
       return;
@@ -151,6 +153,22 @@ export default function AdminKasPage() {
 
       if (!user) {
         throw new Error("Sesi pengguna tidak ditemukan. Silakan login kembali.");
+      }
+
+      // Ensure user exists in public.admin table
+      const { data: adminExists } = await supabase
+        .from("admin")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!adminExists) {
+        await supabase.from("admin").upsert({
+          id: user.id,
+          email: user.email || "",
+          nama_lengkap: user.user_metadata?.nama_lengkap || "Admin Kas",
+          role: "Bendahara",
+        });
       }
 
       if (selectedMember.isPaid && selectedMember.kasRecord) {
@@ -460,9 +478,8 @@ export default function AdminKasPage() {
                   </div>
                   <input
                     id="nominal"
-                    type="number"
-                    min="1"
-                    step="500"
+                    type="text"
+                    inputMode="numeric"
                     autoFocus
                     value={nominalInput}
                     onChange={(e) => {
